@@ -11,6 +11,10 @@ import {
   SavingsEntryModel,
   SavingsGoalModel,
   RecurringRuleModel,
+  AccountModel,
+  AccountMoveModel,
+  AccountType,
+  ACCOUNT_TYPES,
 } from "@shared/models";
 import {
   EInvestStatus,
@@ -27,6 +31,8 @@ import {
   SavingsEntry,
   SavingsGoal,
   RecurringRule,
+  Account,
+  AccountMove,
 } from "@prisma/client";
 import * as uuidBuffer from "uuid-buffer";
 import {
@@ -46,6 +52,8 @@ import {
   SavingsEntryId,
   SavingsGoalId,
   RecurringRuleId,
+  AccountId,
+  AccountMoveId,
 } from "@shared/primitives";
 import {
   LoanType as LoanTypeEnum,
@@ -81,6 +89,9 @@ export class PresentationService {
         : null,
       expense.savingsGoalId
         ? SavingsGoalId(uuidBuffer.toString(expense.savingsGoalId))
+        : null,
+      expense.accountId
+        ? AccountId(uuidBuffer.toString(expense.accountId))
         : null
     );
   }
@@ -105,7 +116,8 @@ export class PresentationService {
       URLString(user.profilePicture),
       makeUnixTimestampString(user.updated.getTime()),
       makeUnixTimestampString(user.created.getTime()),
-      user.carryOverEnabled
+      user.carryOverEnabled,
+      user.accountsEnabled
     );
   }
 
@@ -123,7 +135,10 @@ export class PresentationService {
       makeUnixTimestampString(loan.updated.getTime()),
       makeUnixTimestampString(loan.created.getTime()),
       loan.settledAt ? makeUnixTimestampString(loan.settledAt.getTime()) : null,
-      loan.countInBalance
+      loan.countInBalance,
+      loan.accountId
+        ? AccountId(uuidBuffer.toString(loan.accountId))
+        : null
     );
   }
 
@@ -143,7 +158,8 @@ export class PresentationService {
       optional(rule.pausedAt),
       optional(rule.lastRunDate),
       makeUnixTimestampString(rule.created.getTime()),
-      makeUnixTimestampString(rule.updated.getTime())
+      makeUnixTimestampString(rule.updated.getTime()),
+      rule.accountId ? uuidBuffer.toString(rule.accountId) : null
     );
   }
 
@@ -157,7 +173,8 @@ export class PresentationService {
       payment.note,
       makeUnixTimestampString(payment.created.getTime()),
       makeUnixTimestampString(payment.updated.getTime()),
-      payment.kind === "topup" ? "topup" : "repayment"
+      payment.kind === "topup" ? "topup" : "repayment",
+      payment.accountId ? uuidBuffer.toString(payment.accountId) : null
     );
   }
 
@@ -190,6 +207,44 @@ export class PresentationService {
     );
   }
 
+  public toAccountModel(account: Account): AccountModel {
+    const type = (ACCOUNT_TYPES as readonly string[]).includes(account.type)
+      ? (account.type as AccountType)
+      : "bank";
+    return new AccountModel(
+      AccountId(uuidBuffer.toString(account.id)),
+      UserId(account.userId),
+      account.name,
+      type,
+      account.color,
+      account.last4,
+      account.openingBalance,
+      account.isDefault,
+      account.sortOrder,
+      account.archivedAt
+        ? makeUnixTimestampString(account.archivedAt.getTime())
+        : null,
+      makeUnixTimestampString(account.created.getTime()),
+      makeUnixTimestampString(account.updated.getTime())
+    );
+  }
+
+  public toAccountMoveModel(move: AccountMove): AccountMoveModel {
+    return new AccountMoveModel(
+      AccountMoveId(uuidBuffer.toString(move.id)),
+      UserId(move.userId),
+      move.fromAccountId
+        ? AccountId(uuidBuffer.toString(move.fromAccountId))
+        : null,
+      move.toAccountId ? AccountId(uuidBuffer.toString(move.toAccountId)) : null,
+      move.amount,
+      makeUnixTimestampString(move.date.getTime()),
+      move.note,
+      makeUnixTimestampString(move.created.getTime()),
+      makeUnixTimestampString(move.updated.getTime())
+    );
+  }
+
   public toInvestModel(invest: Invest): InvestModel {
     return new InvestModel(
       InvestId(uuidBuffer.toString(invest.id)),
@@ -203,7 +258,10 @@ export class PresentationService {
         : EInvestStatusEnum.Completed,
       invest.earned,
       makeUnixTimestampString(invest.created.getTime()),
-      makeUnixTimestampString(invest.updated.getTime())
+      makeUnixTimestampString(invest.updated.getTime()),
+      invest.accountId
+        ? AccountId(uuidBuffer.toString(invest.accountId))
+        : null
     );
   }
 
@@ -244,6 +302,9 @@ export class PresentationService {
         : null,
       income.occurrenceDate
         ? makeUnixTimestampString(income.occurrenceDate.getTime())
+        : null,
+      income.accountId
+        ? AccountId(uuidBuffer.toString(income.accountId))
         : null
     );
   }

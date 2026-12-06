@@ -1,3 +1,4 @@
+import { accountIdColumn } from "@tracking/utils/AccountUtils";
 import { PrismaClient } from "@prisma/client";
 import { RecurringRuleModel } from "@shared/models";
 import {
@@ -38,6 +39,7 @@ export class RecurringRuleService {
   async addRecurringRule(
     params: IAddRecurringRuleParams
   ): Promise<RecurringRuleModel> {
+    const accountId = await accountIdColumn(this.prisma, params.accountId, params.userId);
     try {
       const rule = await this.prisma.recurringRule.create({
         data: {
@@ -54,6 +56,7 @@ export class RecurringRuleService {
           endDate: toOptionalDate(params.endDate) ?? null,
           pausedAt: toOptionalDate(params.pausedAt) ?? null,
           lastRunDate: toOptionalDate(params.lastRunDate) ?? null,
+          accountId: accountId ?? null,
         },
       });
       return this.presentationService.toRecurringRuleModel(rule);
@@ -81,6 +84,7 @@ export class RecurringRuleService {
   async updateRecurringRule(
     params: IUpdateRecurringRuleParams
   ): Promise<RecurringRuleModel> {
+    const accountId = await accountIdColumn(this.prisma, params.accountId, params.userId);
     try {
       const { id, userId } = params;
       await this.assertOwnership(id, userId);
@@ -102,6 +106,7 @@ export class RecurringRuleService {
           endDate: toOptionalDate(params.endDate),
           pausedAt: toOptionalDate(params.pausedAt),
           lastRunDate: toOptionalDate(params.lastRunDate),
+          accountId,
         },
       });
       return this.presentationService.toRecurringRuleModel(rule);

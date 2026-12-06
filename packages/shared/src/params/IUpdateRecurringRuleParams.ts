@@ -1,4 +1,4 @@
-import { RecurringRuleId, UnixTimeStampString, UserId } from "@shared/primitives";
+import { AccountId, RecurringRuleId, UnixTimeStampString, UserId } from "@shared/primitives";
 import { RecurringFrequency } from "@shared/models/RecurringRule";
 
 // Absent = unchanged; null clears endDate / pausedAt / lastRunDate.
@@ -13,4 +13,5 @@ export interface IUpdateRecurringRuleParams {
   endDate?: UnixTimeStampString | null;
   pausedAt?: UnixTimeStampString | null;
   lastRunDate?: UnixTimeStampString | null;
+  accountId?: AccountId | null;
 }

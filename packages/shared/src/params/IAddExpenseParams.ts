@@ -1,4 +1,4 @@
-import { RecurringRuleId, CategoryId, SavingsGoalId, UnixTimeStampString, UserId } from "@shared/primitives";
+import { AccountId, RecurringRuleId, CategoryId, SavingsGoalId, UnixTimeStampString, UserId } from "@shared/primitives";
 
 export interface IAddExpenseParams {
   userId: UserId;
@@ -11,4 +11,7 @@ export interface IAddExpenseParams {
   occurrenceDate?: UnixTimeStampString | null;
   // Paid out of this savings goal.
   savingsGoalId?: SavingsGoalId | null;
+
+  // The account the money moved through; null for none.
+  accountId?: AccountId | null;
 }

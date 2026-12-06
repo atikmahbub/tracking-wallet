@@ -1,3 +1,4 @@
+import { parseAccountId } from "@tracking/utils/AccountUtils";
 import { LoanId, LoanPaymentId, UserId } from "@shared/primitives";
 import { MissingFieldError } from "@tracking/errors";
 import { LoanPaymentService } from "@tracking/services/LoanPaymentService";
@@ -23,7 +24,7 @@ export class LoanPaymentController {
     try {
       AuthenticationUtils.assureUserHasUserId(req);
 
-      const { userId, loanId, amount, date, note, kind } = req.body;
+      const { userId, loanId, amount, date, note, kind, accountId } = req.body;
 
       if (!loanId || amount === undefined || date === undefined) {
         throw new MissingFieldError("Fields are missing!");
@@ -42,6 +43,7 @@ export class LoanPaymentController {
         date: date,
         note: note ?? null,
         kind: kind ?? "repayment",
+        accountId: parseAccountId(accountId) ?? null,
       });
 
       res.status(201).json(newPayment);
@@ -76,7 +78,7 @@ export class LoanPaymentController {
       AuthenticationUtils.assureUserHasUserId(req);
       const { id } = req.params;
       const userId = req.body.userId || req.query.userId;
-      const { amount, date, note } = req.body;
+      const { amount, date, note, accountId } = req.body;
 
       assertUuid(id, "id");
       if (amount !== undefined) {
@@ -92,6 +94,7 @@ export class LoanPaymentController {
         amount: amount === undefined ? undefined : Number(amount),
         date: date,
         note: note,
+        accountId: parseAccountId(accountId),
       });
       res.status(200).json(updatedPayment);
     } catch (error) {

@@ -1,3 +1,4 @@
+import { parseAccountId } from "@tracking/utils/AccountUtils";
 import { RecurringRuleId, UserId } from "@shared/primitives";
 import { MissingFieldError } from "@tracking/errors";
 import { RecurringRuleService } from "@tracking/services/RecurringRuleService";
@@ -40,6 +41,7 @@ export class RecurringRuleController {
         endDate,
         pausedAt,
         lastRunDate,
+        accountId,
       } = req.body;
 
       if (!type || amount === undefined || !frequency || startDate === undefined) {
@@ -65,6 +67,7 @@ export class RecurringRuleController {
         endDate: endDate ?? null,
         pausedAt: pausedAt ?? null,
         lastRunDate: lastRunDate ?? null,
+        accountId: parseAccountId(accountId) ?? null,
       });
 
       res.status(201).json(rule);
@@ -108,6 +111,7 @@ export class RecurringRuleController {
         endDate,
         pausedAt,
         lastRunDate,
+        accountId,
       } = req.body;
 
       assertUuid(id, "id");
@@ -130,6 +134,7 @@ export class RecurringRuleController {
         endDate,
         pausedAt,
         lastRunDate,
+        accountId: parseAccountId(accountId),
       });
       res.status(200).json(rule);
     } catch (error) {

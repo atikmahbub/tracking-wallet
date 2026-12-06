@@ -31,6 +31,11 @@ import { SavingsGoalController } from "@tracking/controllers/SavingsGoalControll
 import { SavingsEntryService } from "@tracking/services/SavingsEntryService";
 import { SavingsEntryController } from "@tracking/controllers/SavingsEntryController";
 import SavingsRoutes from "@tracking/routes/SavingsRoutes";
+import { AccountService } from "@tracking/services/AccountService";
+import { AccountController } from "@tracking/controllers/AccountController";
+import { AccountMoveService } from "@tracking/services/AccountMoveService";
+import { AccountMoveController } from "@tracking/controllers/AccountMoveController";
+import AccountRoutes from "@tracking/routes/AccountRoutes";
 import { RecurringRuleService } from "@tracking/services/RecurringRuleService";
 import { RecurringRuleController } from "@tracking/controllers/RecurringRuleController";
 import RecurringRuleRoutes from "@tracking/routes/RecurringRuleRoutes";
@@ -90,6 +95,11 @@ const loanPaymentService = new LoanPaymentService(prisma);
 const loanPaymentController = new LoanPaymentController(loanPaymentService);
 const loanPaymentRoutes = new LoanPaymentRoutes(loanPaymentController);
 
+const accountRoutes = new AccountRoutes(
+  new AccountController(new AccountService(prisma)),
+  new AccountMoveController(new AccountMoveService(prisma))
+);
+
 const savingsRoutes = new SavingsRoutes(
   new SavingsGoalController(new SavingsGoalService(prisma)),
   new SavingsEntryController(new SavingsEntryService(prisma))
@@ -133,6 +143,7 @@ app.use("/api/v0", userRoutes.registerUserRouter());
 app.use("/api/v0", loanRoutes.registerLoanRoutes());
 app.use("/api/v0", loanPaymentRoutes.registerLoanPaymentRoutes());
 app.use("/api/v0", savingsRoutes.registerSavingsRoutes());
+app.use("/api/v0", accountRoutes.registerAccountRoutes());
 app.use("/api/v0", recurringRuleRoutes.registerRecurringRuleRoutes());
 app.use("/api/v0", investRoutes.registerInvestRoutes());
 app.use("/api/v0", categoryRoutes.registerCategoryRoutes());

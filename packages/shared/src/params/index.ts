@@ -30,3 +30,7 @@ export * from "@shared/params/IAddSavingsGoalParams";
 export * from "@shared/params/IUpdateSavingsGoalParams";
 export * from "@shared/params/IAddSavingsEntryParams";
 export * from "@shared/params/IUpdateSavingsEntryParams";
+export * from "@shared/params/IAddAccountParams";
+export * from "@shared/params/IUpdateAccountParams";
+export * from "@shared/params/IAddAccountMoveParams";
+export * from "@shared/params/IUpdateAccountMoveParams";

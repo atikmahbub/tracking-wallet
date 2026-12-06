@@ -1,3 +1,4 @@
+import { accountColumnForEntry, accountIdColumn } from "@tracking/utils/AccountUtils";
 import { EInvestStatus, PrismaClient } from "@prisma/client";
 import { InvestModel } from "@shared/models";
 import {
@@ -23,6 +24,7 @@ class InvestService {
   }
 
   async addInvest(params: IAddInvestParams): Promise<InvestModel> {
+    const accountId = await accountIdColumn(this.prisma, params.accountId, params.userId);
     try {
       const { userId, startDate, endDate, name, note, amount } = params;
 
@@ -37,6 +39,7 @@ class InvestService {
             ? makeUnixTimestampToISOString(Number(endDate))
             : undefined,
           startDate: makeUnixTimestampToISOString(Number(startDate)),
+          accountId: accountId ?? null,
         },
       });
 
@@ -70,6 +73,12 @@ class InvestService {
   }
 
   async updateInvest(params: IUpdateInvestParams): Promise<InvestModel> {
+    const accountId = await accountColumnForEntry(
+      this.prisma,
+      "invest",
+      params.id,
+      params.accountId
+    );
     try {
       const { id, status, name, amount, startDate, endDate, note, earned } =
         params;
@@ -91,6 +100,7 @@ class InvestService {
             : undefined,
           startDate: makeUnixTimestampToISOString(Number(startDate)),
           earned: earned,
+          accountId,
         },
       });
 

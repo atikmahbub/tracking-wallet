@@ -1,4 +1,4 @@
-import { UnixTimeStampString, UserId } from "@shared/primitives";
+import { AccountId, UnixTimeStampString, UserId } from "@shared/primitives";
 
 export interface IAddInvestParams {
   userId: UserId;
@@ -7,4 +7,7 @@ export interface IAddInvestParams {
   note: string;
   startDate: UnixTimeStampString;
   endDate?: UnixTimeStampString;
+
+  // The account the money moved through; null for none.
+  accountId?: AccountId | null;
 }

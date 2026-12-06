@@ -14,3 +14,5 @@ export * from "@shared/primitives/LoanPaymentId";
 export * from "@shared/primitives/RecurringRuleId";
 export * from "@shared/primitives/SavingsGoalId";
 export * from "@shared/primitives/SavingsEntryId";
+export * from "@shared/primitives/AccountId";
+export * from "@shared/primitives/AccountMoveId";

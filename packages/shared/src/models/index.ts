@@ -13,3 +13,5 @@ export * from "@shared/models/LoanPayment";
 export * from "@shared/models/RecurringRule";
 export * from "@shared/models/SavingsGoal";
 export * from "@shared/models/SavingsEntry";
+export * from "@shared/models/Account";
+export * from "@shared/models/AccountMove";

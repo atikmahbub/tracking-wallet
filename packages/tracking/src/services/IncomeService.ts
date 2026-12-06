@@ -8,6 +8,7 @@ import {
 import { v4 } from "uuid";
 import * as uuidBuffer from "uuid-buffer";
 import { isUniqueViolation } from "@tracking/utils/PrismaUtils";
+import { accountIdColumn } from "@tracking/utils/AccountUtils";
 import { PresentationService } from "@tracking/utils/presentationService";
 import { IAddIncomeParams, IUpdateIncomeParams } from "@shared/params";
 import {
@@ -60,6 +61,7 @@ class IncomeService {
       if (categoryId) {
         await this.assertCategoryExists(categoryId);
       }
+      const accountId = await accountIdColumn(this.prisma, params.accountId, userId);
 
       const newIncome = await this.prisma.income.create({
         data: {
@@ -75,6 +77,7 @@ class IncomeService {
           occurrenceDate: params.occurrenceDate
             ? new Date(Number(params.occurrenceDate) * 1000)
             : null,
+          accountId: accountId ?? null,
         },
         include: {
           category: true,
@@ -143,6 +146,11 @@ class IncomeService {
       if (categoryId) {
         await this.assertCategoryExists(categoryId);
       }
+      const accountId = await accountIdColumn(
+        this.prisma,
+        params.accountId,
+        existingIncome.userId
+      );
 
       const updatedIncome = await this.prisma.income.update({
         where: {
@@ -158,6 +166,7 @@ class IncomeService {
                 ? uuidBuffer.toBuffer(categoryId)
                 : null
               : undefined,
+          accountId,
         },
         include: {
           category: true,

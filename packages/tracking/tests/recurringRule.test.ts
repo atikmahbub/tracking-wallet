@@ -29,7 +29,7 @@ describe("recurring rule", () => {
       expect(res.body).toMatchObject({ ...RULE });
       expect(Object.keys(res.body).sort()).toEqual(
         [
-          "amount", "categoryId", "created", "description", "endDate", "frequency",
+          "accountId", "amount", "categoryId", "created", "description", "endDate", "frequency",
           "id", "lastRunDate", "pausedAt", "startDate", "type", "updated", "userId",
         ]
       );

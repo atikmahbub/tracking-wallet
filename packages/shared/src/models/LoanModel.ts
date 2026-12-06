@@ -1,5 +1,5 @@
 import { LoanType } from "@shared/enums";
-import { UnixTimeStampString, LoanId, UserId } from "@shared/primitives";
+import { AccountId, UnixTimeStampString, LoanId, UserId } from "@shared/primitives";
 
 export class NewLoan {
   constructor(
@@ -24,7 +24,9 @@ export class LoanModel extends NewLoan {
     public updated: UnixTimeStampString,
     public settledAt: UnixTimeStampString | null = null,
     /** Borrowing counts as income and lending as expense; repayments the reverse. */
-    public countInBalance: boolean = false
+    public countInBalance: boolean = false,
+    // Given: the account it was paid from. Taken: the account it went into.
+    public accountId: AccountId | null = null
   ) {
     super(name, amount, note, deadLine, loanType);
   }

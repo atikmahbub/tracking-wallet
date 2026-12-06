@@ -1,5 +1,5 @@
 import { LoanType } from "@shared/enums";
-import { LoanId, UnixTimeStampString } from "@shared/primitives";
+import { AccountId, LoanId, UnixTimeStampString } from "@shared/primitives";
 
 export interface IUpdateLoanParams {
   id: LoanId;
@@ -11,4 +11,7 @@ export interface IUpdateLoanParams {
   settledAt?: UnixTimeStampString | null;
   // undefined = leave unchanged
   countInBalance?: boolean;
+
+  // undefined leaves it alone; null clears it
+  accountId?: AccountId | null;
 }

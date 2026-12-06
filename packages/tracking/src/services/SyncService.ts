@@ -12,6 +12,8 @@ import {
   RecurringRuleModel,
   SavingsEntryModel,
   SavingsGoalModel,
+  AccountModel,
+  AccountMoveModel,
 } from "@shared/models";
 import { UserId } from "@shared/primitives";
 import { DatabaseError } from "@tracking/errors";
@@ -39,6 +41,8 @@ export interface SyncChanges {
   monthlyLimits: MonthlyLimitModel[];
   savingsGoals: SavingsGoalModel[];
   savingsEntries: SavingsEntryModel[];
+  accounts: AccountModel[];
+  accountMoves: AccountMoveModel[];
   deleted: { entity: SyncEntity; id: string }[];
 }
 
@@ -72,6 +76,8 @@ export class SyncService {
         monthlyLimits,
         savingsGoals,
         savingsEntries,
+        accounts,
+        accountMoves,
         tombstones,
       ] = await Promise.all([
         this.prisma.expense.findMany({ where: own, include: { category: true } }),
@@ -90,6 +96,8 @@ export class SyncService {
         this.prisma.monthlyLimit.findMany({ where: own }),
         this.prisma.savingsGoal.findMany({ where: own }),
         this.prisma.savingsEntry.findMany({ where: own }),
+        this.prisma.account.findMany({ where: own }),
+        this.prisma.accountMove.findMany({ where: own }),
         since != null
           ? this.prisma.tombstone.findMany({
               where: {
@@ -117,6 +125,8 @@ export class SyncService {
         monthlyLimits: monthlyLimits.map((m) => p.toMonthLimitModel(m)),
         savingsGoals: savingsGoals.map((g) => p.toSavingsGoalModel(g)),
         savingsEntries: savingsEntries.map((e) => p.toSavingsEntryModel(e)),
+        accounts: accounts.map((a) => p.toAccountModel(a)),
+        accountMoves: accountMoves.map((m) => p.toAccountMoveModel(m)),
         deleted: tombstones.map((t) => ({
           entity: t.entity as SyncEntity,
           id: uuidBuffer.toString(t.id),

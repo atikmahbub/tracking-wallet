@@ -1,5 +1,5 @@
 import { LoanType } from "@shared/enums";
-import { UnixTimeStampString, UserId } from "@shared/primitives";
+import { AccountId, UnixTimeStampString, UserId } from "@shared/primitives";
 
 export interface IAddLoanParams {
   userId: UserId;
@@ -10,4 +10,7 @@ export interface IAddLoanParams {
   note: string | null;
   settledAt?: UnixTimeStampString | null;
   countInBalance?: boolean;
+
+  // The account the money moved through; null for none.
+  accountId?: AccountId | null;
 }

@@ -18,6 +18,7 @@ export class LoanPaymentModel {
     public note: string | null,
     public created: UnixTimeStampString,
     public updated: UnixTimeStampString,
-    public kind: LoanPaymentKind = "repayment"
+    public kind: LoanPaymentKind = "repayment",
+    public accountId: string | null = null
   ) {}
 }

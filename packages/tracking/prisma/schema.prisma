@@ -17,6 +17,8 @@ model User {
   name             String           @map("full_name") @db.VarChar(256)
   profilePicture   String           @map("profile_picture")
   carryOverEnabled Boolean          @default(false) @map("carry_over_enabled")
+  /// Track balances per account (cash, bKash, bank). Off by default.
+  accountsEnabled  Boolean          @default(false) @map("accounts_enabled")
   updated          DateTime         @updatedAt
   expenses         Expense[]
   incomes          Income[]
@@ -25,6 +27,7 @@ model User {
   loan             Loan[]
   monthlyLimits    MonthlyLimit[]
   savingsGoals     SavingsGoal[]
+  accounts         Account[]
 
   @@index([email], map: "user_email_index")
 }
@@ -47,6 +50,9 @@ model Expense {
   // Set when the money was paid out of a savings goal. Not a foreign key:
   // deleting a goal clears it on the expenses instead of deleting them.
   savingsGoalId   Bytes?
+  // The account the money moved through. Not a foreign key: deleting an
+  // account clears it on the entries instead of deleting them.
+  accountId       Bytes?
 
   @@unique([recurringRuleId, occurrenceDate], map: "expense_recurring_occurrence_unique")
   @@index([userId, date], map: "expense_user_id_date_index")
@@ -84,6 +90,9 @@ model Income {
   // deleting a rule leaves its past entries untouched.
   recurringRuleId Bytes?
   occurrenceDate  DateTime?
+  // The account the money moved through. Not a foreign key: deleting an
+  // account clears it on the entries instead of deleting them.
+  accountId       Bytes?
 
   @@unique([recurringRuleId, occurrenceDate], map: "income_recurring_occurrence_unique")
   @@index([userId, date], map: "income_user_id_date_index")
@@ -134,6 +143,8 @@ model Loan {
   note           String?       @db.VarChar(512)
   settledAt      DateTime?
   countInBalance Boolean       @default(false)
+  /// Given: paid from this account. Taken: received in it. Not a foreign key.
+  accountId      Bytes?
   user           User          @relation(fields: [userId], references: [userId])
   payments       LoanPayment[]
 
@@ -142,17 +153,19 @@ model Loan {
 }
 
 model LoanPayment {
-  id      Bytes    @id
-  loanId  Bytes
-  userId  String
-  amount  Float
-  date    DateTime
-  note    String?  @db.VarChar(512)
+  id        Bytes    @id
+  loanId    Bytes
+  userId    String
+  amount    Float
+  date      DateTime
+  note      String?  @db.VarChar(512)
   /// "repayment" pays the loan down; "topup" adds to it (borrowed or lent more).
-  kind    String   @default("repayment") @db.VarChar(16)
-  created DateTime @default(now())
-  updated DateTime @updatedAt
-  loan    Loan     @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  kind      String   @default("repayment") @db.VarChar(16)
+  /// The account the money went through. Not a foreign key.
+  accountId Bytes?
+  created   DateTime @default(now())
+  updated   DateTime @updatedAt
+  loan      Loan     @relation(fields: [loanId], references: [id], onDelete: Cascade)
 
   @@index([loanId], map: "loan_payment_loan_id_index")
   @@index([userId], map: "loan_payment_user_id_index")
@@ -215,6 +228,8 @@ model RecurringRule {
   endDate     DateTime?
   pausedAt    DateTime?
   lastRunDate DateTime?
+  /// Entries the rule makes go through this account. Not a foreign key.
+  accountId   Bytes?
   created     DateTime  @default(now())
   updated     DateTime  @updatedAt
 
@@ -235,6 +250,8 @@ model Invest {
   created   DateTime      @default(now())
   updated   DateTime      @updatedAt
   earned    Float?
+  /// The account the money came out of. Not a foreign key.
+  accountId Bytes?
   user      User          @relation(fields: [userId], references: [userId])
 
   @@index([status, userId], map: "invest_status_userId_index")
@@ -273,4 +290,52 @@ enum LoanType {
 enum EInvestStatus {
   ACTIVE
   COMPLETED
+}
+
+model Account {
+  id             Bytes         @id
+  userId         String
+  name           String        @db.VarChar(64)
+  /// "bank", "wallet", "cash" or "card".
+  type           String        @db.VarChar(16)
+  color          String        @db.VarChar(32)
+  /// Last 4 digits of the account or card number.
+  last4          String?       @db.VarChar(4)
+  /// The balance on the day the account was added.
+  openingBalance Float         @default(0)
+  /// Picked first in "Paid from". At most one per user.
+  isDefault      Boolean       @default(false)
+  sortOrder      Int           @default(0)
+  archivedAt     DateTime?
+  created        DateTime      @default(now())
+  updated        DateTime      @updatedAt
+  user           User          @relation(fields: [userId], references: [userId])
+  movesOut       AccountMove[] @relation("moveFrom")
+  movesIn        AccountMove[] @relation("moveTo")
+
+  @@index([userId], map: "account_user_id_index")
+  @@index([userId, updated], map: "account_user_id_updated_index")
+  @@map("accounts")
+}
+
+/// Money changing accounts without being spent or earned. Both ids: a move.
+/// Only toAccountId: an adjustment up. Only fromAccountId: an adjustment down.
+model AccountMove {
+  id            Bytes    @id
+  userId        String
+  fromAccountId Bytes?
+  toAccountId   Bytes?
+  /// Always positive.
+  amount        Float
+  date          DateTime
+  note          String?  @db.VarChar(512)
+  created       DateTime @default(now())
+  updated       DateTime @updatedAt
+  fromAccount   Account? @relation("moveFrom", fields: [fromAccountId], references: [id], onDelete: Cascade)
+  toAccount     Account? @relation("moveTo", fields: [toAccountId], references: [id], onDelete: Cascade)
+
+  @@index([fromAccountId], map: "account_move_from_index")
+  @@index([toAccountId], map: "account_move_to_index")
+  @@index([userId, updated], map: "account_move_user_id_updated_index")
+  @@map("account_moves")
 }

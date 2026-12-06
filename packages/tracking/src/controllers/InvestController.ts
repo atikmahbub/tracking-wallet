@@ -1,3 +1,4 @@
+import { parseAccountId } from "@tracking/utils/AccountUtils";
 import InvestService from "@tracking/services/InvestService";
 import { NextFunction, Request, Response } from "express";
 import { AuthenticationUtils } from "@tracking/utils/AuthenticationUtils";
@@ -24,7 +25,7 @@ class InvestController {
   ): Promise<void> {
     try {
       AuthenticationUtils.assureUserHasUserId(req);
-      const { name, amount, note, startDate, endDate, userId } = req.body;
+      const { name, amount, note, startDate, endDate, userId, accountId } = req.body;
 
       if (!name || !amount || !note || !startDate) {
         throw new MissingFieldError("some fields are missing");
@@ -37,6 +38,7 @@ class InvestController {
         note: note,
         endDate: endDate,
         startDate: startDate,
+        accountId: parseAccountId(accountId) ?? null,
       };
 
       const addInvest = await this.investService.addInvest(params);
@@ -82,7 +84,7 @@ class InvestController {
   ): Promise<void> {
     try {
       const { id } = req.params;
-      const { amount, name, note, status, earned, endDate, startDate } =
+      const { amount, name, note, status, earned, endDate, startDate, accountId } =
         req.body;
 
       const params: IUpdateInvestParams = {
@@ -94,6 +96,7 @@ class InvestController {
         endDate: endDate,
         status: status,
         earned: Number(earned),
+        accountId: parseAccountId(accountId),
       };
 
       const updatedInvest = await this.investService.updateInvest(params);

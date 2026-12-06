@@ -5,4 +5,5 @@ export interface IUpdateUserParams {
   name?: string;
   profilePicture?: URLString;
   carryOverEnabled?: boolean;
+  accountsEnabled?: boolean;
 }

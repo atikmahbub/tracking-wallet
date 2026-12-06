@@ -1,5 +1,5 @@
 import { EInvestStatus } from "@shared/enums";
-import { InvestId, UnixTimeStampString } from "@shared/primitives";
+import { AccountId, InvestId, UnixTimeStampString } from "@shared/primitives";
 
 export interface IUpdateInvestParams {
   id: InvestId;
@@ -10,4 +10,7 @@ export interface IUpdateInvestParams {
   endDate?: UnixTimeStampString;
   status?: EInvestStatus;
   earned?: number;
+
+  // undefined leaves it alone; null clears it
+  accountId?: AccountId | null;
 }

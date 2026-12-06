@@ -4,6 +4,7 @@ import { IAddExpenseParams } from "@shared/params";
 import { CategoryId, ExpenseId, Month, UserId, Year, RecurringRuleId, SavingsGoalId } from "@shared/primitives";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { assertOptionalUuid, assertRecurringOccurrence } from "@tracking/utils/ValidationUtils";
+import { parseAccountId } from "@tracking/utils/AccountUtils";
 import { AuthenticationUtils } from "@tracking/utils/AuthenticationUtils";
 import { MissingFieldError } from "@tracking/errors";
 import { fromZonedTime, toZonedTime } from "date-fns-tz";
@@ -36,6 +37,7 @@ class ExpenseController {
         recurringRuleId,
         occurrenceDate,
         savingsGoalId,
+        accountId,
       } = req.body;
 
       if (!amount || !date) {
@@ -53,6 +55,7 @@ class ExpenseController {
         recurringRuleId: recurringRuleId ? RecurringRuleId(recurringRuleId) : null,
         occurrenceDate: occurrenceDate ?? null,
         savingsGoalId: savingsGoalId ? SavingsGoalId(savingsGoalId) : null,
+        accountId: parseAccountId(accountId) ?? null,
       };
 
       const newExpense = await this.expenseService.addExpense(params);
@@ -134,7 +137,8 @@ class ExpenseController {
   ): Promise<void> {
     try {
       const { id } = req.params;
-      const { amount, date, description, categoryId, savingsGoalId } = req.body;
+      const { amount, date, description, categoryId, savingsGoalId, accountId } =
+        req.body;
 
       if (!id) {
         throw new MissingFieldError("Id is required!");
@@ -161,6 +165,7 @@ class ExpenseController {
             : savingsGoalId === null
             ? null
             : SavingsGoalId(savingsGoalId),
+        accountId: parseAccountId(accountId),
       });
 
       res.status(200).json(updatedExpense);

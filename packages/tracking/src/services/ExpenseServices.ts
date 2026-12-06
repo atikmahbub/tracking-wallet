@@ -8,6 +8,7 @@ import {
 import { v4 } from "uuid";
 import * as uuidBuffer from "uuid-buffer";
 import { isUniqueViolation } from "@tracking/utils/PrismaUtils";
+import { accountIdColumn } from "@tracking/utils/AccountUtils";
 import { PresentationService } from "@tracking/utils/presentationService";
 import { IAddExpenseParams, IUpdateExpenseParams } from "@shared/params";
 import {
@@ -65,6 +66,7 @@ class ExpenseService {
       if (params.savingsGoalId) {
         await this.assertSavingsGoalOwned(params.savingsGoalId, userId as UserId);
       }
+      const accountId = await accountIdColumn(this.prisma, params.accountId, userId);
 
       const newExpense = await this.prisma.expense.create({
         data: {
@@ -83,6 +85,7 @@ class ExpenseService {
           savingsGoalId: params.savingsGoalId
             ? uuidBuffer.toBuffer(params.savingsGoalId)
             : null,
+          accountId: accountId ?? null,
         },
         include: {
           category: true,
@@ -138,6 +141,7 @@ class ExpenseService {
     try {
       const { id, amount, date, description, categoryId, savingsGoalId } = params;
 
+
       const existingExpense = await this.prisma.expense.findUnique({
         where: {
           id: uuidBuffer.toBuffer(id),
@@ -155,6 +159,11 @@ class ExpenseService {
       if (savingsGoalId) {
         await this.assertSavingsGoalOwned(savingsGoalId, existingExpense.userId as UserId);
       }
+      const accountId = await accountIdColumn(
+        this.prisma,
+        params.accountId,
+        existingExpense.userId
+      );
 
       const updatedExpense = await this.prisma.expense.update({
         where: {
@@ -176,6 +185,7 @@ class ExpenseService {
               : savingsGoalId
               ? uuidBuffer.toBuffer(savingsGoalId)
               : null,
+          accountId,
         },
         include: {
           category: true,

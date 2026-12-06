@@ -74,7 +74,8 @@ class UserService {
 
   async updateUser(params: IUpdateUserParams): Promise<UserModel> {
     try {
-      const { userId, name, profilePicture, carryOverEnabled } = params;
+      const { userId, name, profilePicture, carryOverEnabled, accountsEnabled } =
+        params;
 
       const updatedUser = await this.prisma.user.update({
         where: {
@@ -84,6 +85,7 @@ class UserService {
           name: name,
           profilePicture: profilePicture,
           carryOverEnabled: carryOverEnabled,
+          accountsEnabled: accountsEnabled,
         },
       });
 
@@ -120,6 +122,9 @@ class UserService {
         await tx.monthlyLimit.deleteMany({ where: { userId } });
         await tx.loan.deleteMany({ where: { userId } });
         await tx.invest.deleteMany({ where: { userId } });
+        // Moves go with their accounts (cascade).
+        await tx.accountMove.deleteMany({ where: { userId } });
+        await tx.account.deleteMany({ where: { userId } });
         
         await tx.user.delete({ where: { userId } });
       });

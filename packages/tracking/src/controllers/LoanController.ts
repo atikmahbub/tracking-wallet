@@ -1,3 +1,4 @@
+import { parseAccountId } from "@tracking/utils/AccountUtils";
 import { LoanModel } from "@shared/models";
 import { LoanId, UserId } from "@shared/primitives";
 import { MissingFieldError } from "@tracking/errors";
@@ -20,8 +21,17 @@ export class LoanController {
     try {
       AuthenticationUtils.assureUserHasUserId(req);
 
-      const { userId, name, amount, deadLine, loanType, note, settledAt, countInBalance } =
-        req.body;
+      const {
+        userId,
+        name,
+        amount,
+        deadLine,
+        loanType,
+        note,
+        settledAt,
+        countInBalance,
+        accountId,
+      } = req.body;
 
       if (!name || !amount || !deadLine || !loanType) {
         throw new MissingFieldError("Fields are missing!");
@@ -37,6 +47,7 @@ export class LoanController {
         note: note,
         settledAt: settledAt,
         countInBalance: countInBalance === true,
+        accountId: parseAccountId(accountId) ?? null,
       });
 
       res.status(201).json(newLoan);
@@ -67,7 +78,8 @@ export class LoanController {
   ): Promise<void> {
     try {
       const { id } = req.params;
-      const { name, amount, deadLine, note, settledAt, countInBalance } = req.body;
+      const { name, amount, deadLine, note, settledAt, countInBalance, accountId } =
+        req.body;
       assertOptionalTimestamp(settledAt, "settledAt");
 
       const updateLoan = await this.loanService.updateLoan({
@@ -80,6 +92,7 @@ export class LoanController {
         settledAt: settledAt,
         countInBalance:
           typeof countInBalance === "boolean" ? countInBalance : undefined,
+        accountId: parseAccountId(accountId),
       });
       res.status(200).json(updateLoan);
     } catch (error) {

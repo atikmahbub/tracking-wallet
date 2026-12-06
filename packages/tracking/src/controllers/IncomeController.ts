@@ -4,6 +4,7 @@ import { IAddIncomeParams } from "@shared/params";
 import { IncomeCategoryId, IncomeId, UserId, RecurringRuleId } from "@shared/primitives";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { assertRecurringOccurrence } from "@tracking/utils/ValidationUtils";
+import { parseAccountId } from "@tracking/utils/AccountUtils";
 import { AuthenticationUtils } from "@tracking/utils/AuthenticationUtils";
 import { MissingFieldError } from "@tracking/errors";
 import { fromZonedTime, toZonedTime } from "date-fns-tz";
@@ -32,6 +33,7 @@ class IncomeController {
         categoryId,
         recurringRuleId,
         occurrenceDate,
+        accountId,
       } = req.body;
 
       if (!amount || !date) {
@@ -47,6 +49,7 @@ class IncomeController {
         categoryId: categoryId ? IncomeCategoryId(categoryId) : undefined,
         recurringRuleId: recurringRuleId ? RecurringRuleId(recurringRuleId) : null,
         occurrenceDate: occurrenceDate ?? null,
+        accountId: parseAccountId(accountId) ?? null,
       };
 
       const newIncome = await this.incomeService.addIncome(params);
@@ -128,7 +131,7 @@ class IncomeController {
   ): Promise<void> {
     try {
       const { id } = req.params;
-      const { amount, date, description, categoryId } = req.body;
+      const { amount, date, description, categoryId, accountId } = req.body;
 
       if (!id) {
         throw new MissingFieldError("Id is required!");
@@ -147,6 +150,7 @@ class IncomeController {
         date: date,
         description: description,
         categoryId: parsedCategoryId,
+        accountId: parseAccountId(accountId),
       });
 
       res.status(200).json(updatedIncome);

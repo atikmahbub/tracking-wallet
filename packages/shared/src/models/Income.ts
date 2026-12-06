@@ -4,6 +4,7 @@ import {
   IncomeId,
   UserId,
   IncomeCategoryId,
+  AccountId,
 } from "@shared/primitives";
 import { IncomeCategoryModel } from "@shared/models/IncomeCategory";
 
@@ -28,7 +29,9 @@ export class IncomeModel extends NewIncome {
     public category: IncomeCategoryModel | null = null,
     // Set when a recurring rule generated this entry.
     public recurringRuleId: RecurringRuleId | null = null,
-    public occurrenceDate: UnixTimeStampString | null = null
+    public occurrenceDate: UnixTimeStampString | null = null,
+    // The account it was received in, when accounts are on.
+    public accountId: AccountId | null = null
   ) {
     super(date, amount, description);
   }

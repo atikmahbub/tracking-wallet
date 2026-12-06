@@ -1,5 +1,5 @@
 import { EInvestStatus } from "@shared/enums";
-import { InvestId, UnixTimeStampString } from "@shared/primitives";
+import { AccountId, InvestId, UnixTimeStampString } from "@shared/primitives";
 
 export class NewInvest {
   constructor(
@@ -23,7 +23,9 @@ export class InvestModel extends NewInvest {
     status: EInvestStatus,
     public earned: number | null,
     public created: UnixTimeStampString,
-    public updated: UnixTimeStampString
+    public updated: UnixTimeStampString,
+    // The account the money came out of.
+    public accountId: AccountId | null = null
   ) {
     super(name, amount, note, startDate, endDate, status);
   }

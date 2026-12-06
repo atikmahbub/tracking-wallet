@@ -23,6 +23,8 @@ export class RecurringRuleModel {
     // The latest occurrence a device has turned into a transaction.
     public lastRunDate: UnixTimeStampString | null,
     public created: UnixTimeStampString,
-    public updated: UnixTimeStampString
+    public updated: UnixTimeStampString,
+    // Entries the rule makes go through this account.
+    public accountId: string | null = null
   ) {}
 }

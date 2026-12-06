@@ -12,7 +12,9 @@ export type SyncEntity =
   | "invest"
   | "monthlyLimit"
   | "savingsGoal"
-  | "savingsEntry";
+  | "savingsEntry"
+  | "account"
+  | "accountMove";
 
 /**
  * Remembers that a row was deleted, so `GET /sync/changes` can tell other

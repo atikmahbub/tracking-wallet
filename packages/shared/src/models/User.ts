@@ -17,7 +17,9 @@ export class UserModel extends NewUser {
     profilePicture: URLString,
     public created: UnixTimeStampString,
     public updated: UnixTimeStampString,
-    public carryOverEnabled: boolean = false
+    public carryOverEnabled: boolean = false,
+    // Track balances per account (cash, bKash, bank). Off by default.
+    public accountsEnabled: boolean = false
   ) {
     super(name, email, userId, profilePicture);
   }

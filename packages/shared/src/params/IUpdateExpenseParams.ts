@@ -1,4 +1,5 @@
 import {
+  AccountId,
   CategoryId,
   ExpenseId,
   SavingsGoalId,
@@ -13,4 +14,7 @@ export interface IUpdateExpenseParams {
   categoryId?: CategoryId | null;
   // undefined leaves it alone; null clears it
   savingsGoalId?: SavingsGoalId | null;
+
+  // undefined leaves it alone; null clears it
+  accountId?: AccountId | null;
 }

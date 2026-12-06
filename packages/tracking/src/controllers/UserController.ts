@@ -63,7 +63,7 @@ class UserController {
     try {
       AuthenticationUtils.assureUserHasUserId(req);
       const { userId } = req.params;
-      const { name, profilePicture, carryOverEnabled } = req.body;
+      const { name, profilePicture, carryOverEnabled, accountsEnabled } = req.body;
 
       if (
         carryOverEnabled !== undefined &&
@@ -71,12 +71,19 @@ class UserController {
       ) {
         throw new MissingFieldError("carryOverEnabled must be a boolean");
       }
+      if (
+        accountsEnabled !== undefined &&
+        typeof accountsEnabled !== "boolean"
+      ) {
+        throw new MissingFieldError("accountsEnabled must be a boolean");
+      }
 
       const updatedUser = await this.userService.updateUser({
         userId: UserId(userId),
         name: name,
         profilePicture: profilePicture,
         carryOverEnabled: carryOverEnabled,
+        accountsEnabled: accountsEnabled,
       });
 
       res.status(200).json(updatedUser);

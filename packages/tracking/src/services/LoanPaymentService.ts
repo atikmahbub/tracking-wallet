@@ -1,3 +1,4 @@
+import { accountIdColumn } from "@tracking/utils/AccountUtils";
 import { PrismaClient } from "@prisma/client";
 import { LoanPaymentModel } from "@shared/models";
 import {
@@ -33,6 +34,7 @@ export class LoanPaymentService {
   async addLoanPayment(
     params: IAddLoanPaymentParams
   ): Promise<LoanPaymentModel> {
+    const accountId = await accountIdColumn(this.prisma, params.accountId, params.userId);
     try {
       const { userId, loanId, amount, date, note, kind } = params;
 
@@ -55,6 +57,7 @@ export class LoanPaymentService {
           date: makeUnixTimestampToISOString(Number(date)),
           note: note ?? null,
           kind: kind ?? "repayment",
+          accountId: accountId ?? null,
         },
       });
       return this.presentationService.toLoanPaymentModel(newPayment);
@@ -88,6 +91,7 @@ export class LoanPaymentService {
   async updateLoanPayment(
     params: IUpdateLoanPaymentParams
   ): Promise<LoanPaymentModel> {
+    const accountId = await accountIdColumn(this.prisma, params.accountId, params.userId);
     try {
       const { id, userId, amount, date, note } = params;
       await this.assertOwnership(id, userId);
@@ -103,6 +107,7 @@ export class LoanPaymentService {
               ? undefined
               : makeUnixTimestampToISOString(Number(date)),
           note: note,
+          accountId,
         },
       });
 
