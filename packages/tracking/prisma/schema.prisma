@@ -121,6 +121,8 @@ model MonthlyLimit {
   month   Int
   year    Int
   limit   Float
+  // "Same limit every month": later months with no limit of their own use this one.
+  repeat  Boolean  @default(false)
   userId  String
   created DateTime @default(now())
   updated DateTime @updatedAt

@@ -104,7 +104,8 @@ export class PresentationService {
       monthlyLimit.year as Year,
       monthlyLimit.limit,
       makeUnixTimestampString(monthlyLimit.updated.getTime()),
-      makeUnixTimestampString(monthlyLimit.created.getTime())
+      makeUnixTimestampString(monthlyLimit.created.getTime()),
+      monthlyLimit.repeat
     );
   }
 

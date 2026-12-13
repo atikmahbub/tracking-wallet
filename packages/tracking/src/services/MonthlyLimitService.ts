@@ -23,7 +23,7 @@ class MonthlyLimitService {
 
   async addMonthLimit(params: IAddMonthlyLimit): Promise<MonthlyLimitModel> {
     try {
-      const { userId, limit, month, year } = params;
+      const { userId, limit, month, year, repeat } = params;
       const newMonthlyLimit = await this.prisma.monthlyLimit.create({
         data: {
           id: uuidBuffer.toBuffer(v4()),
@@ -31,6 +31,7 @@ class MonthlyLimitService {
           month: month,
           year: year,
           limit: Number(limit),
+          repeat: repeat === true,
         },
       });
       return this.presentationService.toMonthLimitModel(newMonthlyLimit);
@@ -70,7 +71,7 @@ class MonthlyLimitService {
     params: IUpdateMonthlyLimitParams
   ): Promise<MonthlyLimitModel> {
     try {
-      const { id, month, year, limit } = params;
+      const { id, month, year, limit, repeat } = params;
 
       const updatedLimit = await this.prisma.monthlyLimit.update({
         where: {
@@ -80,6 +81,7 @@ class MonthlyLimitService {
           month: month,
           year: year,
           limit: limit,
+          repeat: repeat,
         },
       });
 

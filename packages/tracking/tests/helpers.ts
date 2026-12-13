@@ -23,6 +23,7 @@ export async function resetDb(): Promise<void> {
   await prisma.loanPayment.deleteMany();
   await prisma.loan.deleteMany();
   await prisma.invest.deleteMany();
+  await prisma.monthlyLimit.deleteMany();
   await prisma.category.deleteMany();
   await prisma.incomeCategory.deleteMany();
   await prisma.user.deleteMany();

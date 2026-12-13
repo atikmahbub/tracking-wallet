@@ -5,4 +5,5 @@ export interface IUpdateMonthlyLimitParams {
   month?: Month;
   year?: Year;
   limit?: number;
+  repeat?: boolean;
 }

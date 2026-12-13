@@ -24,7 +24,8 @@ export class MonthlyLimitModel extends NewMonthlyLimit {
     year: Year,
     limit: number,
     public updated: UnixTimeStampString,
-    public created: UnixTimeStampString
+    public created: UnixTimeStampString,
+    public repeat: boolean = false
   ) {
     super(id, userId, month, year, limit);
   }

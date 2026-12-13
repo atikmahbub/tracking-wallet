@@ -19,7 +19,7 @@ class MonthlyLimitController {
   ): Promise<void> {
     try {
       AuthenticationUtils.assureUserHasUserId(req);
-      const { userId, limit, month, year } = req.body;
+      const { userId, limit, month, year, repeat } = req.body;
 
       if (!limit || !month || !year) {
         throw new MissingFieldError("Limit, Month, Year are required");
@@ -30,6 +30,7 @@ class MonthlyLimitController {
         month: month,
         year: year,
         limit: limit,
+        repeat: repeat === true,
       };
       const newMonthlyLimit = await this.monthlyLimitService.addMonthLimit(
         params
@@ -77,7 +78,7 @@ class MonthlyLimitController {
   ): Promise<void> {
     try {
       const { id } = req.params;
-      const { limit, month, year } = req.body;
+      const { limit, month, year, repeat } = req.body;
 
       if (!id) {
         throw new MissingFieldError("Id is required!");
@@ -88,6 +89,7 @@ class MonthlyLimitController {
         limit: Number(limit),
         month: month,
         year: year,
+        repeat: typeof repeat === "boolean" ? repeat : undefined,
       });
 
       res.status(200).json(updatedLimit);
